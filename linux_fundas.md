@@ -7,6 +7,8 @@
 
 ## AppImage
 
+TBD
+
 ## To Do
 - AppImage
 - Wayland / X11

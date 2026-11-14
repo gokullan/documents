@@ -38,6 +38,28 @@
 - `<<<` is used to provide string input. Eg. : `sed 's/a/b/g' <<< "aaa"`
 - [Single vs. double-quoting in strings](https://stackoverflow.com/questions/6697753/difference-between-single-and-double-quotes-in-bash)
 
+### `// 1` in jq
+The **alternative operator** — a default fallback. `.pagination.totalPages // 1` yields the real value if present, otherwise `1` when it's `null`/`false`/missing. Guards against responses without a `pagination` block.
+
+### Shell bits: `-z`, `-c`, `-u`, `: > file`
+- **`[ -z "$VAR" ]`** — true if string is empty (opposite: `-n`)
+- **`grep -c .`** — count matching lines instead of printing them (`.` matches any non-empty line; `|| true` stops grep's status-1 from failing the script at count 0)
+- **`sort -u`** — sort and de-duplicate in one step (same as `sort | uniq`)
+- **`: > "$OUTPUT_FILE"`** — truncate file to zero bytes (create if missing); `:` is a no-op command. Now removed since you wanted console-only output.
+
+### Console output instead of a file + `>&2`
+Script now accumulates IDs in a variable and prints the summary to console. **`>&2`** redirects output to stderr (fd 2) — keeps errors/warnings out of stdout so results can be piped or captured without pollution.
+
+### `bash -n` and `command -v "$cmd" >/dev/null 2>&1`
+- **`bash -n`** — syntax-check only: parses the script, executes nothing. Safe validation; exits 0 if valid.
+- **`command -v "$cmd"`** — portable check "is this binary on PATH?" (better than `which`)
+- **`>/dev/null 2>&1`** — discard both stdout and stderr; only the exit code matters
+- **`if !`** — runs the body (error + `exit 1`) when the tool is missing
+
+### `&` in `2>&1` and `/dev/null`
+- **`/dev/null`** — a device file that discards anything written to it; the dummy target for "throw this output away"
+- **`&`** in a redirection means "file descriptor number, not filename" — `2>&1` = "send stderr to wherever stdout points." Without `&`, `2>1` would create a file named `1`. Order matters: `>/dev/null 2>&1` silences everything; `2>&1 >/dev/null` leaves errors on screen.
+
 -   To run shell script
 *chmod +x /path/to/yourscript.sh*
 
